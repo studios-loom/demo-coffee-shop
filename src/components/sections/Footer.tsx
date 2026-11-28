@@ -51,7 +51,7 @@ export function Footer() {
               Navigation
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.7rem', fontSize: '0.85rem' }}>
-              {['Menu', 'Brew Finder', 'Book a Seat', 'Our Craft', 'Shops', 'Reviews'].map(link => {
+              {['Menu', 'Brew Finder', 'Book a Seat', 'Our Craft', 'Reviews'].map(link => {
                 const anchor = '#' + link.toLowerCase().replace(/\s+/g, '-');
                 return (
                   <li key={link}>
@@ -170,7 +170,7 @@ export function Footer() {
           color: '#8A7568',
         }}>
           <div>
-            © {new Date().getFullYear()} Roast &amp; Still. All rights reserved. Zero-backend static demo.
+            © {new Date().getFullYear()} Roast &amp; Still. All rights reserved.
           </div>
           <div style={{ display: 'flex', gap: '1.5rem' }}>
             <span>Hazratganj</span>

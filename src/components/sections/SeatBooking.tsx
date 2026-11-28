@@ -12,6 +12,7 @@ export function SeatBooking() {
   const [guests, setGuests] = useState(1);
   const [selectedSeat, setSelectedSeat] = useState<Seat | null>(null);
   const [hoveredSeat, setHoveredSeat] = useState<Seat | null>(null);
+  const [hoveredBranchId, setHoveredBranchId] = useState<string | null>(null);
   const [bookingSuccessPass, setBookingSuccessPass] = useState<{
     bookingId: string;
     seatCode: string;
@@ -103,34 +104,131 @@ export function SeatBooking() {
       }}>
         {/* Left Column: Filters & Seat Details */}
         <div className="p-4 sm:p-8 flex flex-col gap-6 min-w-0" style={{ borderRight: '1px solid var(--color-border)' }}>
-          {/* Branch Picker */}
-          <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', textTransform: 'uppercase', color: 'var(--color-text-secondary)', marginBottom: '0.5rem' }}>
-              1. Location
-            </label>
-            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-              {branches.map(b => (
-                <button
-                  key={b.id}
-                  onClick={() => {
-                    setActiveBranch(b);
-                    setSelectedSeat(null);
-                  }}
-                  style={{
-                    padding: '0.55rem 0.85rem',
-                    borderRadius: 8,
-                    border: `1px solid ${b.id === activeBranch.id ? 'var(--color-accent-primary)' : 'var(--color-border)'}`,
-                    background: b.id === activeBranch.id ? 'var(--color-accent-primary)' : 'transparent',
-                    color: b.id === activeBranch.id ? 'var(--color-canvas)' : 'var(--color-text-primary)',
-                    fontSize: '0.8rem',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  {b.shortName}
-                </button>
-              ))}
+          {/* Branch Picker with Hover Info Popover */}
+          <div className="relative">
+            <div className="flex items-center justify-between mb-2">
+              <label style={{ display: 'block', fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+                1. Location
+              </label>
+              <span className="text-[0.68rem] text-[var(--color-text-secondary)] font-mono">
+                Hover for studio details
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {branches.map(b => {
+                const isSelected = b.id === activeBranch.id;
+                const isHovered = hoveredBranchId === b.id;
+
+                return (
+                  <div
+                    key={b.id}
+                    className="relative"
+                    onMouseEnter={() => setHoveredBranchId(b.id)}
+                    onMouseLeave={() => setHoveredBranchId(null)}
+                  >
+                    <button
+                      onClick={() => {
+                        setActiveBranch(b);
+                        setSelectedSeat(null);
+                      }}
+                      onFocus={() => setHoveredBranchId(b.id)}
+                      onBlur={() => setHoveredBranchId(null)}
+                      style={{
+                        padding: '0.55rem 0.85rem',
+                        borderRadius: 8,
+                        border: `1px solid ${isSelected ? 'var(--color-accent-primary)' : 'var(--color-border)'}`,
+                        background: isSelected ? 'var(--color-accent-primary)' : 'transparent',
+                        color: isSelected ? 'var(--color-canvas)' : 'var(--color-text-primary)',
+                        fontSize: '0.8rem',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: '50%',
+                          background:
+                            b.crowdLevel === 'quiet'
+                              ? '#22c55e'
+                              : b.crowdLevel === 'moderate'
+                              ? '#f59e0b'
+                              : '#ef4444',
+                        }}
+                      />
+                      <span>{b.shortName}</span>
+                    </button>
+
+                    {/* Floating Branch Details Popover Card */}
+                    <AnimatePresence>
+                      {isHovered && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute left-0 top-full mt-2 z-40 w-64 max-w-[calc(100vw-3rem)] rounded-xl border p-3 shadow-xl pointer-events-none"
+                          style={{
+                            background: 'var(--color-surface)',
+                            borderColor: 'var(--color-border)',
+                            boxShadow: '0 14px 32px rgba(0, 0, 0, 0.22)',
+                          }}
+                        >
+                          {/* Location & Address */}
+                          <div className="flex flex-col gap-0.5 mb-2">
+                            <span className="text-xs font-semibold text-[var(--color-text-primary)] font-serif text-[0.88rem]">
+                              {b.name}
+                            </span>
+                            <span className="text-[0.7rem] text-[var(--color-text-secondary)] flex items-center gap-1">
+                              <MapPin size={11} className="text-[var(--color-accent-gold)] flex-shrink-0" />
+                              {b.address}
+                            </span>
+                          </div>
+
+                          {/* Current Status & Wait Time */}
+                          <div className="flex items-center gap-1.5 py-1.5 px-2 rounded-lg bg-[var(--color-tinted)] border border-[var(--color-border)] mb-2 text-[0.7rem] font-mono">
+                            <span
+                              className="w-2 h-2 rounded-full animate-pulse flex-shrink-0"
+                              style={{
+                                background:
+                                  b.crowdLevel === 'quiet'
+                                    ? '#22c55e'
+                                    : b.crowdLevel === 'moderate'
+                                    ? '#f59e0b'
+                                    : '#ef4444',
+                              }}
+                            />
+                            <span className="font-semibold capitalize text-[var(--color-text-primary)]">
+                              {b.crowdLevel}
+                            </span>
+                            <span className="text-[var(--color-text-secondary)]">·</span>
+                            <span className="text-[var(--color-text-secondary)]">
+                              {b.waitTime} min per order
+                            </span>
+                          </div>
+
+                          {/* Environment / Vibe Tags */}
+                          <div className="flex flex-wrap gap-1">
+                            {b.tags.map(tag => (
+                              <span
+                                key={tag}
+                                className="text-[0.62rem] px-1.5 py-0.5 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] font-medium"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

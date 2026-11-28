@@ -1,64 +1,23 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion, type Variants } from 'motion/react';
 import { Plus, Clock } from 'lucide-react';
-import { menuItems, categoryLabels, type MenuCategory } from '../../data/menu';
+import { menuItems, categoryLabels, type MenuCategory, type MenuItem } from '../../data/menu';
 import { useApp } from '../../context/AppContext';
 
-function MenuItemSVG({ category }: { category: string }) {
-  const { darkMode } = useApp();
-
-  const lightColors: Record<string, { bg: string; accent: string; rim: string }> = {
-    espresso: { bg: '#F5EBE1', accent: '#5C3A21', rim: '#C69C6D' },
-    pourover: { bg: '#EBF1ED', accent: '#3F6E53', rim: '#8FB49D' },
-    coldbrew: { bg: '#E8EFF5', accent: '#2B5579', rim: '#7EA2C6' },
-    bakes: { bg: '#F7EFE4', accent: '#9B5A23', rim: '#D99B5A' },
-  };
-
-  const darkColors: Record<string, { bg: string; accent: string; rim: string }> = {
-    espresso: { bg: '#231710', accent: '#D4A977', rim: '#8C6743' },
-    pourover: { bg: '#1A241E', accent: '#6FA483', rim: '#3F6E53' },
-    coldbrew: { bg: '#182430', accent: '#6295C5', rim: '#2B5579' },
-    bakes: { bg: '#291E16', accent: '#E8AA6A', rim: '#9B5A23' },
-  };
-
-  const colors = darkMode ? darkColors : lightColors;
-  const c = colors[category] || colors.espresso;
-
-  return (
-    <svg width="100%" height="100%" viewBox="0 0 200 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="200" height="130" fill={c.bg} />
-      <circle cx="100" cy="65" r="46" fill="var(--color-surface)" stroke={c.rim} strokeWidth="1.5" />
-      <circle cx="100" cy="65" r="38" fill={c.accent} fillOpacity={darkMode ? '0.75' : '0.88'} />
-      {category === 'espresso' && (
-        <path d="M92 63 Q96 58 100 63 Q104 58 108 63 Q108 70 100 74 Q92 70 92 63" fill="#FAF8F5" fillOpacity="0.8" />
-      )}
-      {category === 'pourover' && (
-        <circle cx="100" cy="65" r="26" fill="none" stroke="#FAF8F5" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.75" />
-      )}
-      {category === 'coldbrew' && (
-        <>
-          <rect x="88" y="55" width="10" height="10" rx="2" fill="white" fillOpacity="0.4" />
-          <rect x="103" y="60" width="9" height="9" rx="2" fill="white" fillOpacity="0.35" />
-        </>
-      )}
-      {category === 'bakes' && (
-        <path d="M85 70 Q100 50 115 70 Z" fill="#D99B5A" stroke="#5C3A21" strokeWidth="1" />
-      )}
-      {/* Steam lines */}
-      <path d="M92 20 Q95 14 91 8" stroke={c.accent} strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
-      <path d="M100 18 Q103 12 99 6" stroke={c.accent} strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
-      <path d="M108 20 Q111 14 107 8" stroke={c.accent} strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
-    </svg>
-  );
+interface MenuCardProps {
+  item: MenuItem;
+  variants: Variants;
 }
 
-function MenuCard({ item }: { item: (typeof menuItems)[0] }) {
+function MenuCard({ item, variants }: MenuCardProps) {
   const { openCustomizer } = useApp();
 
   return (
     <motion.div
+      variants={variants}
       whileHover={{ y: -4, boxShadow: '0 16px 32px rgba(0,0,0,0.1)' }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full sm:w-[320px] lg:w-[340px] flex flex-col"
+      className="group w-full sm:w-[320px] lg:w-[340px] flex flex-col"
       style={{
         background: 'var(--color-surface)',
         borderRadius: 16,
@@ -68,23 +27,35 @@ function MenuCard({ item }: { item: (typeof menuItems)[0] }) {
       }}
       onClick={() => openCustomizer(item)}
     >
-      {/* Top illustration banner */}
-      <div style={{ height: 140, position: 'relative', overflow: 'hidden' }}>
-        <MenuItemSVG category={item.category} />
-        <div style={{
-          position: 'absolute',
-          top: 10,
-          left: 10,
-          background: 'var(--color-surface)',
-          borderRadius: 999,
-          padding: '0.2rem 0.65rem',
-          fontSize: '0.66rem',
-          fontFamily: 'JetBrains Mono, monospace',
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: 'var(--color-text-secondary)',
-          border: '1px solid var(--color-border)',
-        }}>
+      {/* Real Coffee Photo Banner */}
+      <div className="h-48 w-full relative overflow-hidden bg-[#F3EDE6] dark:bg-[#261B15]">
+        <img
+          src={item.imageUrl}
+          alt={item.name}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        {/* Subtle gradient vignette */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+
+        {/* Category pill */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 10,
+            left: 10,
+            background: 'rgba(20, 14, 11, 0.65)',
+            backdropFilter: 'blur(8px)',
+            borderRadius: 999,
+            padding: '0.2rem 0.65rem',
+            fontSize: '0.66rem',
+            fontFamily: 'JetBrains Mono, monospace',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: '#FAF8F5',
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+          }}
+        >
           {categoryLabels[item.category]}
         </div>
       </div>
@@ -118,13 +89,14 @@ function MenuCard({ item }: { item: (typeof menuItems)[0] }) {
           color: 'var(--color-text-secondary)',
           lineHeight: 1.5,
           margin: 0,
+          marginBottom: '0.85rem',
           flex: 1,
         }}>
           {item.description}
         </p>
 
-        {/* Tasting notes */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', margin: '0.8rem 0' }}>
+        {/* Tasting Notes */}
+        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
           {item.tastingNotes.map(note => (
             <span key={note} style={{
               padding: '0.2rem 0.55rem',
@@ -184,12 +156,65 @@ function MenuCard({ item }: { item: (typeof menuItems)[0] }) {
 }
 
 export function MenuSection() {
-  const { activeCategory, setActiveCategory } = useApp();
-  const categories = Object.entries(categoryLabels) as [MenuCategory, string][];
-  const filtered = menuItems.filter(item => item.category === activeCategory);
+  const [activeCategory, setActiveCategory] = useState<MenuCategory>('espresso');
+  const shouldReduceMotion = useReducedMotion();
+  const prefersReduced = Boolean(shouldReduceMotion);
+
+  const categories: [MenuCategory, string][] = [
+    ['espresso', 'Signature Espresso'],
+    ['pourover', 'Pour-Over'],
+    ['coldbrew', 'Cold Brew'],
+    ['bakes', 'Artisanal Bakes'],
+  ];
+
+  const filteredItems = menuItems.filter(item => item.category === activeCategory);
+
+  // Smooth right-to-left glide animation with non-bouncy curve & subtle child stagger
+  const containerVariants: Variants = {
+    initial: {
+      opacity: 0,
+      x: prefersReduced ? 0 : 48,
+    },
+    animate: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        duration: 0.35,
+        ease: [0.22, 1, 0.36, 1],
+        staggerChildren: prefersReduced ? 0 : 0.06,
+      },
+    },
+    exit: {
+      opacity: 0,
+      x: prefersReduced ? 0 : -36,
+      transition: {
+        duration: 0.25,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
+
+  const cardVariants: Variants = {
+    initial: {
+      opacity: 0,
+      x: prefersReduced ? 0 : 28,
+    },
+    animate: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        duration: 0.35,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
 
   return (
-    <section id="menu" className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24" style={{ background: 'var(--color-canvas)' }}>
+    <section
+      id="menu"
+      className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 overflow-x-clip"
+      style={{ background: 'var(--color-canvas)', overflowX: 'clip' }}
+    >
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -247,18 +272,18 @@ export function MenuSection() {
         ))}
       </div>
 
-      {/* Centered layout so 2, 3, or more items are always balanced */}
+      {/* Centered layout with smooth right-to-left AnimatePresence transitions */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeCategory}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25 }}
-          className="flex flex-wrap justify-center gap-6"
+          variants={containerVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="flex flex-wrap justify-center gap-6 w-full"
         >
-          {filtered.map(item => (
-            <MenuCard key={item.id} item={item} />
+          {filteredItems.map(item => (
+            <MenuCard key={item.id} item={item} variants={cardVariants} />
           ))}
         </motion.div>
       </AnimatePresence>

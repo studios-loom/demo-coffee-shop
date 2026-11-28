@@ -79,24 +79,6 @@ export function BrewFinder() {
       <div style={{ maxWidth: 840, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.35rem 0.9rem',
-            borderRadius: 999,
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-border)',
-            fontSize: '0.72rem',
-            fontFamily: 'JetBrains Mono, monospace',
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            color: 'var(--color-text-secondary)',
-            marginBottom: '0.75rem',
-          }}>
-            <Sparkles size={13} color="var(--color-accent-gold)" />
-            Sensory Recommender
-          </div>
           <h2 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 'clamp(2.3rem, 4.5vw, 3.5rem)', fontWeight: 400, margin: 0, color: 'var(--color-text-primary)' }}>
             Find Your Pour
           </h2>

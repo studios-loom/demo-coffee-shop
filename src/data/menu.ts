@@ -8,7 +8,8 @@ export interface MenuItem {
   category: MenuCategory;
   prepTime: number; // base minutes
   tastingNotes: string[];
-  imageQuery: string; // for fallback SVG
+  imageQuery: string;
+  imageUrl: string;
 }
 
 export const menuItems: MenuItem[] = [
@@ -21,6 +22,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 4,
     tastingNotes: ['Dark Chocolate', 'Hazelnut', 'Creamy'],
     imageQuery: 'cortado coffee',
+    imageUrl: 'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'spiced-jaggery-latte',
@@ -31,6 +33,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 5,
     tastingNotes: ['Jaggery', 'Cardamom', 'Warm Spice'],
     imageQuery: 'spiced latte',
+    imageUrl: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'cardamom-affogato',
@@ -41,6 +44,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 3,
     tastingNotes: ['Cardamom', 'Vanilla', 'Bittersweet'],
     imageQuery: 'affogato coffee',
+    imageUrl: 'https://images.unsplash.com/photo-1592663527359-cf6642f54cff?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'v60-single-origin',
@@ -51,6 +55,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 7,
     tastingNotes: ['Blueberry', 'Jasmine', 'Honey'],
     imageQuery: 'v60 pour over coffee',
+    imageUrl: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'coorg-washed',
@@ -61,6 +66,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 8,
     tastingNotes: ['Lemon Zest', 'Green Apple', 'Clean'],
     imageQuery: 'chemex coffee',
+    imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: '18hr-cold-brew-tonic',
@@ -71,6 +77,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 2,
     tastingNotes: ['Dark Cherry', 'Fizzy', 'Bitter-Sweet'],
     imageQuery: 'cold brew tonic coffee',
+    imageUrl: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'nitro-cold-brew',
@@ -81,6 +88,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 2,
     tastingNotes: ['Chocolate', 'Silky', 'Natural Sweet'],
     imageQuery: 'nitro cold brew',
+    imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'burnt-basque',
@@ -91,6 +99,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 1,
     tastingNotes: ['Caramel', 'Cream Cheese', 'Smoky'],
     imageQuery: 'burnt basque cheesecake',
+    imageUrl: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80',
   },
   {
     id: 'tahini-cardamom-cookie',
@@ -101,6 +110,7 @@ export const menuItems: MenuItem[] = [
     prepTime: 1,
     tastingNotes: ['Sesame', 'Cardamom', 'Butterscotch'],
     imageQuery: 'tahini cookie',
+    imageUrl: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80',
   },
 ];
 

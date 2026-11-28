@@ -26,6 +26,7 @@
   * { box-sizing: border-box; }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 80px;
     overflow-x: clip;
     max-width: 100%;
     width: 100%;

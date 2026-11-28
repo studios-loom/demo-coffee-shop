@@ -4,14 +4,14 @@ import { ShoppingBag, Menu, X, ChevronDown, Clock, Stamp, Check, ArrowRight } fr
 import { useApp } from '../../context/AppContext';
 import { branches } from '../../data/branches';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { LoyaltyCardContent } from './LoyaltyCardContent';
 
 const navLinks = [
-  { label: 'Menu', href: '#menu' },
-  { label: 'Brew Finder', href: '#brew-finder' },
-  { label: 'Book a Seat', href: '#seat-booking' },
-  { label: 'Our Craft', href: '#craft' },
-  { label: 'Shops', href: '#shops' },
-  { label: 'Reviews', href: '#reviews' },
+  { label: 'Menu', id: 'menu' },
+  { label: 'Find Your Pour', id: 'brew-finder' },
+  { label: 'Book a Seat', id: 'seat-booking' },
+  { label: 'Our Craft', id: 'craft' },
+  { label: 'Reviews', id: 'reviews' },
 ];
 
 export function Navbar() {
@@ -21,6 +21,7 @@ export function Navbar() {
     setActiveBranch,
     cartItems,
     loyalty,
+    loyaltyOpen,
     setLoyaltyOpen,
     cartOpen,
     setCartOpen,
@@ -35,6 +36,19 @@ export function Navbar() {
   const [popupOpen, setPopupOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const desktopLoyaltyRef = useRef<HTMLDivElement>(null);
+
+  // Click outside to close desktop loyalty popover
+  useEffect(() => {
+    if (!loyaltyOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (desktopLoyaltyRef.current && !desktopLoyaltyRef.current.contains(e.target as Node)) {
+        setLoyaltyOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => document.removeEventListener('pointerdown', handleClickOutside);
+  }, [loyaltyOpen, setLoyaltyOpen]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -86,11 +100,26 @@ export function Navbar() {
 
   const cartCount = cartItems.length;
 
-  const handleNavClick = (href: string) => {
+  const handleMobileNavClick = (sectionId: string) => {
     setMobileOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        const navOffset = 80;
+        const y = el.getBoundingClientRect().top + window.scrollY - navOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }, 150);
+  };
+
+  const handleDesktopNavClick = (e: React.MouseEvent, sectionId: string) => {
+    e.preventDefault();
+    const el = document.getElementById(sectionId);
+    if (el) {
+      const navOffset = 80;
+      const y = el.getBoundingClientRect().top + window.scrollY - navOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
 
@@ -120,7 +149,16 @@ export function Navbar() {
       >
         <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 flex items-center justify-between h-[72px] gap-3">
           {/* Brand Wordmark (Always visible on all screens) */}
-          <a href="#" className="flex flex-col no-underline flex-shrink-0 min-w-0">
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileOpen(false);
+              document.body.style.overflow = '';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex flex-col no-underline flex-shrink-0 min-w-0"
+          >
             <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.45rem', fontWeight: 600, color: 'var(--color-text-primary)', letterSpacing: '-0.01em', lineHeight: 1 }}>
               Roast &amp; Still
             </div>
@@ -133,9 +171,10 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-7 flex-1 justify-center">
             {navLinks.map(link => (
               <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors no-underline tracking-wide"
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => handleDesktopNavClick(e, link.id)}
+                className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors no-underline tracking-wide cursor-pointer"
               >
                 {link.label}
               </a>
@@ -233,10 +272,10 @@ export function Navbar() {
               </AnimatePresence>
             </div>
 
-            {/* Desktop Loyalty Button (STRICTLY HIDDEN below 1024px) */}
-            <div className="hidden lg:flex">
+            {/* Desktop Loyalty Button with Anchored Popover (STRICTLY HIDDEN below 1024px) */}
+            <div className="relative hidden lg:flex" ref={desktopLoyaltyRef}>
               <button
-                onClick={() => setLoyaltyOpen(true)}
+                onClick={() => setLoyaltyOpen(!loyaltyOpen)}
                 style={{
                   position: 'relative',
                   background: 'var(--color-surface)',
@@ -250,6 +289,7 @@ export function Navbar() {
                   justifyContent: 'center',
                 }}
                 title="Loyalty Card"
+                aria-label="Toggle Loyalty Stamp Card"
               >
                 <Stamp size={18} />
                 {loyalty.stamps > 0 && (
@@ -264,6 +304,13 @@ export function Navbar() {
                   </span>
                 )}
               </button>
+
+              {/* Desktop Anchored Popover directly below Loyalty icon */}
+              <AnimatePresence>
+                {loyaltyOpen && (
+                  <LoyaltyCardContent isDesktop={true} onClose={() => setLoyaltyOpen(false)} />
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Tactile Coffee-Bean-Shaped Theme Toggle (Visible on all viewports) */}
@@ -552,40 +599,41 @@ export function Navbar() {
                   </span>
                 </button>
 
-                {/* 3. Navigation Links (Auto-close on tap) */}
+                {/* 3. Navigation Links (Auto-close on tap & smooth offset scroll) */}
                 <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '0.75rem', display: 'flex', flexDirection: 'column' }}>
                   {navLinks.map(link => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleNavClick(link.href);
-                      }}
+                    <button
+                      key={link.id}
+                      type="button"
+                      onClick={() => handleMobileNavClick(link.id)}
+                      className="w-full text-left py-3.5 px-0 flex items-center justify-between border-b border-[var(--color-border)] cursor-pointer bg-transparent transition-colors hover:text-[var(--color-accent-gold)] pointer-events-auto"
                       style={{
-                        padding: '0.75rem 0',
-                        fontSize: '1.05rem',
-                        fontWeight: 500,
-                        color: 'var(--color-text-primary)',
-                        textDecoration: 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        borderBottom: '1px solid var(--color-border)',
+                        borderTop: 'none',
+                        borderLeft: 'none',
+                        borderRight: 'none',
                       }}
                     >
-                      <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.25rem' }}>
+                      <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.25rem', fontWeight: 500, color: 'var(--color-text-primary)' }}>
                         {link.label}
                       </span>
                       <span style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem', fontFamily: 'JetBrains Mono, monospace' }}>
                         →
                       </span>
-                    </a>
+                    </button>
                   ))}
                 </div>
               </div>
             </motion.div>
           </>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile & Tablet Viewport-Clamped Loyalty Popover (< lg) */}
+      <AnimatePresence>
+        {loyaltyOpen && (
+          <div className="lg:hidden">
+            <LoyaltyCardContent isDesktop={false} onClose={() => setLoyaltyOpen(false)} />
+          </div>
         )}
       </AnimatePresence>
 

@@ -8,11 +8,9 @@ import { MenuSection } from './components/sections/MenuSection';
 import { CustomizerDrawer } from './components/sections/CustomizerDrawer';
 import { CartDrawer } from './components/sections/CartDrawer';
 import { OrderTracker } from './components/sections/OrderTracker';
-import { LoyaltyModal } from './components/sections/LoyaltyModal';
 import { BrewFinder } from './components/sections/BrewFinder';
 import { SeatBooking } from './components/sections/SeatBooking';
 import { CraftSection } from './components/sections/CraftSection';
-import { ShopsSection } from './components/sections/ShopsSection';
 import { ReviewsSection } from './components/sections/ReviewsSection';
 import { Footer } from './components/sections/Footer';
 import './index.css';
@@ -51,9 +49,6 @@ function MainContent() {
         {/* About, Bento Grid, and Interactive Extraction Switcher */}
         <CraftSection />
 
-        {/* 3 Lucknow Branches with live wait-time & crowd meter */}
-        <ShopsSection />
-
         {/* Reviews Section with filters and review form */}
         <ReviewsSection />
       </main>
@@ -65,7 +60,6 @@ function MainContent() {
       <CustomizerDrawer />
       <CartDrawer />
       <OrderTracker />
-      <LoyaltyModal />
     </div>
   );
 }
